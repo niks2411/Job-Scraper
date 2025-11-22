@@ -9,11 +9,8 @@ pipelines:
           caches:
             - node
           script:
-            - npm ci
-            # run build with env vars
-            - npm run build
             - docker login -u manpreetbedi -p BEDI_9225
-            - docker build -f Dockerfile_CI_CD -t manpreetbedi/dark-knight:$BITBUCKET_REPO_SLUG-$BITBUCKET_BRANCH-$BITBUCKET_BUILD_NUMBER .
+            - docker build -f Dockerfile -t manpreetbedi/dark-knight:$BITBUCKET_REPO_SLUG-$BITBUCKET_BRANCH-$BITBUCKET_BUILD_NUMBER .
             - docker push manpreetbedi/dark-knight:$BITBUCKET_REPO_SLUG-$BITBUCKET_BRANCH-$BITBUCKET_BUILD_NUMBER
 options:
   docker: true
