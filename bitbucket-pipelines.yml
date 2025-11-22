@@ -1,0 +1,19 @@
+image: node:20.17.0-alpine
+
+pipelines:
+  custom:
+    build_image:
+      - step:
+          name: Install & Cache Dependencies
+          size: 2x
+          caches:
+            - node
+          script:
+            - npm ci
+            # run build with env vars
+            - npm run build
+            - docker login -u manpreetbedi -p BEDI_9225
+            - docker build -f Dockerfile_CI_CD -t manpreetbedi/dark-knight:$BITBUCKET_REPO_SLUG-$BITBUCKET_BRANCH-$BITBUCKET_BUILD_NUMBER .
+            - docker push manpreetbedi/dark-knight:$BITBUCKET_REPO_SLUG-$BITBUCKET_BRANCH-$BITBUCKET_BUILD_NUMBER
+options:
+  docker: true
