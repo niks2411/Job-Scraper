@@ -19,6 +19,8 @@ RUN \
         dagster \
         dagster-postgres \
         dagster-k8s \
+        google-api-python-client \
+        google-api-python-client \
         # add any other dependencies here
         pandas
 
