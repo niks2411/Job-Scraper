@@ -2,7 +2,7 @@ import os
 import uuid
 
 import dagster as dg
-from sqlalchemy import insert, select, update, create_engine
+from sqlalchemy import insert, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from platform_analytics.defs.keyword_analysis.models import RawSignal, ScoredKeyword, SerpSignal
@@ -10,19 +10,8 @@ from platform_analytics.defs.keyword_analysis.storage.dto.keywords import keywor
 from platform_analytics.defs.keyword_analysis.storage.dto.raw_signals import raw_signals
 from platform_analytics.defs.keyword_analysis.storage.dto.keywords_weekly_snapshot import keyword_weekly_snapshot
 from platform_analytics.defs.keyword_analysis.storage.dto.serp_snapshot import serp_snapshot
-from platform_analytics.defs.keyword_analysis.storage.engine import metadata
 from platform_analytics.defs.keyword_analysis.utilities import now_utc, get_week_start
-
-DATABASE_URL = os.environ.get(
-    "POSTGRES_URL",
-    "postgresql://manpreetsingh25:bedindustries25@postgresql-206149-0.cloudclusters.net:10007/test"
-)
-
-engine = create_engine(DATABASE_URL, future=True)
-
-
-def init_db():
-    metadata.create_all(engine)
+from platform_analytics.defs.keyword_analysis.storage.engine import init_db, engine
 
 
 @dg.asset

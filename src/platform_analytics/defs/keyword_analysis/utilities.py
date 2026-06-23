@@ -17,3 +17,15 @@ def make_uuid_from_str(s: str):
 def get_week_start() -> date:
     today = date.today()
     return today - timedelta(days=today.weekday())
+
+
+def previous_full_week_iso():
+    today = date.today()
+    this_monday = today - timedelta(days=today.weekday())
+    last_monday = this_monday - timedelta(days=7)
+    last_sunday = this_monday - timedelta(days=1)
+
+    return (
+        last_monday.strftime("%Y-%m-%d"),
+        last_sunday.strftime("%Y-%m-%d"),
+    )

@@ -1,97 +1,72 @@
 import dagster as dg
 import requests
+import time
+import random
 from typing import List
 from platform_analytics.defs.keyword_analysis.models import RawSignal
 from platform_analytics.defs.keyword_analysis.utilities import now_utc, make_uuid_from_str
-from google.oauth2 import service_account
-from googleapiclient.discovery import build
-from datetime import date, timedelta
+from platform_analytics.defs.keyword_analysis.client.reddit import fetch_reddit_posts
+from platform_analytics.defs.keyword_analysis.client.google import fetch_google_search_console_data, \
+    fetch_google_trends_data, fetch_autocomplete_suggestions
 
 
 GOOGLE_AUTOCOMPLETE_URL = "https://suggestqueries.google.com/complete/search"
-REDDIT_SEARCH_URL = "https://www.reddit.com/search.json"
-GSC_SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"]
-SERVICE_ACCOUNT_FILE = "src/platform_analytics/defs/data/leoresume-a0d05a3fbd58.json"
-SITE_URL = "sc-domain:meracareer.io"  # must exactly match GSC property
-seed_keywords = ["resume ai"]
+REDDIT_SUBREDDIT_SEARCH_URL = "https://www.reddit.com/r/{subreddit}/search.json"
+seed_keywords = [
+    # core offering / brand + vision
+    "resume builder",
+    "best resume format 2026",
+    "resume optimization tips",
+    "how to pass ATS systems",
+    "resume keywords list",
+    "resume builder online free",
+    "AI resume optimizer",
+    "professional resume examples",
+    "cv templates 2026",
+    "career advice for job seekers",
 
+    # job search trends & market intent
+    "remote job search strategies",
+    "hybrid work resume tips",
+    "skills based hiring trend 2025",
+    "AI in job applications",
+    "job search checklist",
+    "career growth tips",
+    "interview preparation guide",
 
-def previous_full_week_iso():
-    today = date.today()
-    this_monday = today - timedelta(days=today.weekday())
-    last_monday = this_monday - timedelta(days=7)
-    last_sunday = this_monday - timedelta(days=1)
+    # competitor influenced
+    "AI resume builder Careerflow",
+    "resume makeover service",
+    "AI career tools",
+    "resume score checker",
+    "LinkedIn profile optimization",
+    "ATS resume optimization tool",
+    "job tracking tools",
 
-    return (
-        last_monday.strftime("%Y-%m-%d"),
-        last_sunday.strftime("%Y-%m-%d"),
-    )
+    # ATS / recruiter visible keywords
+    "action verbs for resume",
+    "resume keywords to include",
+    "hard skills list for resume",
+    "soft skills list resume",
+    "quantifiable achievements resume",
+    "resume summary examples",
 
-
-def fetch_reddit_posts(keyword: str, limit: int = 10) -> List[dict]:
-    params = {
-        "q": keyword,
-        "sort": "top",
-        "t": "year",
-        "limit": limit,
-        "restrict_sr": False,
-    }
-
-    response = requests.get(
-        REDDIT_SEARCH_URL,
-        params=params,
-        headers={
-                "User-Agent": "meracareer-seo-bot/1.0"
-            },
-        timeout=10,
-    )
-    response.raise_for_status()
-
-    data = response.json()
-    posts = []
-
-    for child in data["data"]["children"]:
-        post = child["data"]
-        posts.append(
-            {
-                "title": post.get("title"),
-                "score": post.get("score", 0),
-                "comments": post.get("num_comments", 0),
-                "subreddit": post.get("subreddit"),
-                "url": f"https://www.reddit.com{post.get('permalink')}",
-                "created_utc": post.get("created_utc"),
-            }
-        )
-
-    return posts
+    # Reddit / community trending input
+    "resume keyword scanner",
+    "best ATS tools free",
+    "job search reddit tips",
+    "resume optimization reddit",
+    "job interview resume hacks",
+    "how to improve resume keywords",
+    "resume tips for freshers",
+]
+subreddits = ["resumes", "ResumeExperts", "interviewpreparations", "jobsearchhacks"]
 
 
 @dg.asset(group_name="keyword_analysis")
 def gsc_raw() -> list[RawSignal]:
     signals = []
-
-    credentials = service_account.Credentials.from_service_account_file(
-        SERVICE_ACCOUNT_FILE,
-        scopes=GSC_SCOPES,
-    )
-
-    service = build("searchconsole", "v1", credentials=credentials)
-    start_date, end_date = previous_full_week_iso()
-
-    request = {
-        "startDate": start_date,
-        "endDate": end_date,
-        "dimensions": ["query", "page"],
-        "rowLimit": 1000,
-    }
-
-    response = (
-        service.searchanalytics()
-        .query(siteUrl=SITE_URL, body=request)
-        .execute()
-    )
-
-    rows = response.get("rows", [])
+    rows = fetch_google_search_console_data()
     for row in rows:
         query = row["keys"][0]
         signals.append(
@@ -111,19 +86,36 @@ def gsc_raw() -> list[RawSignal]:
 
 
 @dg.asset(group_name="keyword_analysis")
-def trends_raw() -> list[RawSignal]:
-    return [
-        RawSignal(
-            id=make_uuid_from_str("trends-1"),
-            source="trends",
-            created_at=now_utc(),
-            payload={
-                "keyword": "resume format",
-                "interest_last_30d": [10, 12, 15, 18, 20],
-                "related_queries": ["resume format 2025"],
-            },
-        )
-    ]
+def trends_raw(context) -> List[RawSignal]:
+    signals: List[RawSignal] = []
+
+    for keyword in seed_keywords:
+        try:
+            related_queries, interest_last_30d = fetch_google_trends_data(keyword)
+            context.log.info(f"Fetched google trends data {related_queries}, interest last 30 days {interest_last_30d}")
+            wait = random.uniform(5, 10)
+            context.log.info(f"Waiting for {wait} to avoid rate limit")
+            time.sleep(wait)
+            signals.append(
+                RawSignal(
+                    id=make_uuid_from_str(f"trends:{keyword}"),
+                    source="trends",
+                    created_at=now_utc(),
+                    payload={
+                        "keyword": keyword,
+                        "interest_last_30d": interest_last_30d,
+                        "related_queries": related_queries,
+                    },
+                )
+            )
+
+        except Exception as e:
+            context.log.error(f"[trends_raw] failed for '{keyword}': {e}")
+            wait = random.uniform(5, 10)
+            context.log.info(f"Waiting for {wait} to avoid rate limit")
+            time.sleep(wait)
+
+    return signals
 
 
 @dg.asset(group_name="keyword_analysis")
@@ -131,30 +123,14 @@ def autocomplete_raw() -> list[RawSignal]:
     autocomplete_suggestions = []
     index = 0
     for seed_keyword in seed_keywords:
-        params = {
-            "client": "firefox",
-            "q": seed_keyword,
-        }
-
-        response = requests.get(
-            GOOGLE_AUTOCOMPLETE_URL,
-            params=params,
-            timeout=10,
-            headers={
-                "User-Agent": "Mozilla/5.0"  # important to avoid blocking
-            },
-        )
-
-        response.raise_for_status()
-
-        data = response.json()
+        suggestions = fetch_autocomplete_suggestions(seed_keyword)
         autocomplete_suggestions.append(
             RawSignal(
                 id=make_uuid_from_str("auto-" + str(index)),
                 source="autocomplete",
                 created_at=now_utc(),
                 payload={
-                    "suggestions": data[1]
+                    "suggestions": suggestions
                 },
             )
         )
@@ -164,23 +140,28 @@ def autocomplete_raw() -> list[RawSignal]:
 
 
 @dg.asset(group_name="keyword_analysis")
-def reddit_raw() -> list[RawSignal]:
+def reddit_raw(context) -> list[RawSignal]:
     signals: List[RawSignal] = []
 
-    for keyword in seed_keywords:
-        posts = fetch_reddit_posts(keyword)
-        if not posts:
-            continue
-        signals.append(
-            RawSignal(
-                id=make_uuid_from_str(f"reddit:{keyword}"),
-                source="reddit",
-                created_at=now_utc(),
-                payload={
-                    "keyword": keyword,
-                    "posts": posts,
-                },
+    for subreddit in subreddits:
+        for keyword in seed_keywords:
+            posts = fetch_reddit_posts(context.log, subreddit, keyword)
+            context.log.info(f"Fetched reddit data{posts}")
+            wait = random.uniform(5, 10)
+            context.log.info(f"Waiting for {wait} to avoid rate limit")
+            time.sleep(wait)
+            if not posts:
+                continue
+            signals.append(
+                RawSignal(
+                    id=make_uuid_from_str(f"reddit:{keyword}"),
+                    source="reddit",
+                    created_at=now_utc(),
+                    payload={
+                        "keyword": keyword,
+                        "posts": posts,
+                    },
+                )
             )
-        )
 
     return signals

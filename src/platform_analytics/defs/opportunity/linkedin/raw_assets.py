@@ -96,7 +96,7 @@ def _parse_job_cards(
 # Assets
 # ---------------------------------------------------------------------------
 
-@dg.asset(group_name="linkedin_jobs")
+@dg.asset(group_name="linkedin")
 def linkedin_search_config() -> list[JobSearchConfig]:
     """Produce one ``JobSearchConfig`` per target role.
 
@@ -150,7 +150,7 @@ def linkedin_search_config() -> list[JobSearchConfig]:
     ]
 
 
-@dg.asset(group_name="linkedin_jobs")
+@dg.asset(group_name="linkedin")
 def linkedin_search_batches(
     linkedin_search_config: list[JobSearchConfig],
 ) -> list[dict]:
@@ -176,7 +176,7 @@ def linkedin_search_batches(
     return batches
 
 
-@dg.asset(group_name="linkedin_jobs")
+@dg.asset(group_name="linkedin")
 def linkedin_search_pages(
     linkedin_search_batches: list[dict],
 ) -> list[dict]:
@@ -215,7 +215,7 @@ def linkedin_search_pages(
     return pages
 
 
-@dg.asset(group_name="linkedin_jobs")
+@dg.asset(group_name="linkedin")
 def linkedin_job_cards(
     linkedin_search_pages: list[dict],
 ) -> list[JobCard]:
@@ -231,7 +231,7 @@ def linkedin_job_cards(
     return all_cards
 
 
-@dg.asset(group_name="linkedin_jobs")
+@dg.asset(group_name="linkedin")
 def linkedin_job_pages(
     linkedin_job_cards: list[JobCard],
 ) -> list[dict]:

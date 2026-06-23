@@ -43,6 +43,7 @@ class JobDetails:
     location: str
     url: str
     description: str
+    description_html: str | None = None
     employment_type: str | None = None
     posted_at: str | None = None
     applicants: str | None = None
@@ -54,26 +55,3 @@ class JobDetails:
     search_location: str = ""
     source: str = "linkedin"
     scraped_at: datetime | None = None
-
-
-@dataclass(frozen=True)
-class CleanJob:
-    """Final deduplicated, validated, immutable job record."""
-
-    job_id: str
-    title: str
-    company: str
-    location: str
-    url: str
-    description: str
-    employment_type: str | None
-    posted_at: str | None
-    applicants: str | None
-    salary: str | None
-    seniority: str | None
-    job_function: str | None
-    industries: str | None
-    search_keyword: str
-    search_location: str
-    source: str
-    scraped_at: datetime

@@ -43,7 +43,7 @@ class SurelyRemoteHttpClient:
         """Load cookies from environment variables or cookies.json files."""
         cookies_dict = {}
 
-        # 1. Try to load from cookies.json in defs/data/surelyremote_jobs/
+        # 1. Try to load from cookies.json in defs/data/surely_remote/
         paths_to_check = [
             Path(__file__).parent / "cookies.json",
             Path.cwd() / "cookies.json",

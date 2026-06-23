@@ -4,7 +4,6 @@ Plain dataclasses only — no scraping logic, no Dagster imports.
 """
 
 from dataclasses import dataclass
-from datetime import datetime
 
 
 @dataclass
@@ -24,21 +23,3 @@ class SurelyRemoteRawJob:
     posted_at: str = ""
     experience: str = ""
     status: str = "active"
-
-
-@dataclass(frozen=True)
-class SurelyRemoteCleanJob:
-    """Final deduplicated, validated, immutable job record."""
-
-    job_id: str
-    title: str
-    company: str
-    location: str
-    employment_type: str | None
-    experience: str | None
-    salary: str | None
-    description: str | None
-    apply_url: str
-    source: str
-    posted_at: str | None
-    scraped_at: datetime

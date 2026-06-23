@@ -3,11 +3,11 @@
 import pytest
 from datetime import datetime, timezone
 
-from platform_analytics.defs.data.surelyremote_jobs.models import (
+from platform_analytics.defs.opportunity.surelyremote_jobs.models import (
     SurelyRemoteCleanJob,
     SurelyRemoteRawJob,
 )
-from platform_analytics.defs.data.surelyremote_jobs.normalize import (
+from platform_analytics.defs.opportunity.surelyremote_jobs.normalize import (
     _dedup_jobs,
     _map_raw_to_clean,
 )

@@ -3,8 +3,8 @@
 import pytest
 from datetime import datetime, timezone
 
-from platform_analytics.defs.data.linkedin_jobs.models import CleanJob, JobDetails
-from platform_analytics.defs.data.linkedin_jobs.normalize import _clean_and_dedup
+from platform_analytics.defs.opportunity.linkedin_jobs.models import CleanJob, JobDetails
+from platform_analytics.defs.opportunity.linkedin_jobs.normalize import _clean_and_dedup
 
 
 # ---------------------------------------------------------------------------

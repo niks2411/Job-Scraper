@@ -35,7 +35,7 @@ TOTAL_PAGES = int(os.getenv("SURELYREMOTE_TOTAL_PAGES", "6"))
 # Assets
 # ---------------------------------------------------------------------------
 
-@dg.asset(group_name="surelyremote_jobs")
+@dg.asset(group_name="surely_remote")
 def surelyremote_pages() -> list[dict]:
     """Pick the NEXT single page to scrape using a stateful cursor.
 
@@ -80,7 +80,7 @@ def surelyremote_pages() -> list[dict]:
     return [{"page": next_page}]
 
 
-@dg.asset(group_name="surelyremote_jobs")
+@dg.asset(group_name="surely_remote")
 def surelyremote_raw_jobs(
     surelyremote_pages: list[dict],
 ) -> list[SurelyRemoteRawJob]:

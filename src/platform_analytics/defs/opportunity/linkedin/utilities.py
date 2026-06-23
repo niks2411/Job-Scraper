@@ -150,6 +150,20 @@ def extract_description(html: str) -> str:
     return ""
 
 
+def extract_description_html(html: str) -> str:
+    """Return raw (un-stripped) HTML of the job description section."""
+    patterns = [
+        r'show-more-less-html__markup[^>]*>([\s\S]*?)</div>',
+        r'"description"\s*:\s*"([\s\S]*?)"(?:\s*[,}])',
+        r'<meta[^>]*name="description"[^>]*content="([^"]*)"',
+    ]
+    for p in patterns:
+        m = re.search(p, html)
+        if m and m.group(1).strip():
+            return m.group(1)
+    return ""
+
+
 def extract_employment_type(html: str) -> str:
     m = re.search(r'"employmentType"\s*:\s*"([^"]+)"', html)
     return m.group(1) if m else ""

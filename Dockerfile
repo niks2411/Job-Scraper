@@ -21,6 +21,7 @@ RUN \
         dagster-k8s \
         google-api-python-client \
         google-api-python-client \
+        pytrends \
         # add any other dependencies here
         pandas
 

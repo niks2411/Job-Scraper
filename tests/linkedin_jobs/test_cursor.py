@@ -4,7 +4,7 @@ import json
 import os
 from unittest.mock import patch
 
-from platform_analytics.defs.data.linkedin_jobs.raw_assets import (
+from platform_analytics.defs.opportunity.linkedin_jobs.raw_assets import (
     SEARCH_ROLES,
     linkedin_search_config,
 )

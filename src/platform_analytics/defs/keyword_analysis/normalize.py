@@ -2,6 +2,7 @@ import dagster as dg
 from platform_analytics.defs.keyword_analysis.models import KeywordRecord, RawSignal
 from platform_analytics.defs.keyword_analysis.utilities import canonicalize, now_utc
 
+
 @dg.asset
 def normalized_keywords(
     persisted_raw_signals: list[RawSignal],
