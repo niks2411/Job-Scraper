@@ -82,6 +82,7 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
         {
             "source": j.source,
             "source_uid": j.source_uid,
+            "track_id": j.track_id,
             "url": j.url,
             "dedup_hash": j.dedup_hash,
             "title": j.title,

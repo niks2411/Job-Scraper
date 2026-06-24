@@ -29,6 +29,7 @@ job = Table(
     "job",
     metadata,
     Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("track_id", Text, nullable=False),
     Column("created_at", TIMESTAMP(timezone=False), nullable=False,
            server_default=text("now()")),
 

@@ -11,6 +11,7 @@ Data files (bundled under data/):
 
 import os
 import time
+import uuid
 from pathlib import Path
 from typing import Optional
 
@@ -172,6 +173,12 @@ def _city_aliases(place_id: int, name: str, alternate_names_raw: str) -> list[tu
     return [(place_id, alias, None) for alias in _dedupe_aliases(candidates)]
 
 
+def _place_track_id(geoname_id: Optional[int] = None, seed: str = "") -> str:
+    """Deterministic UUID5 for a place row — stable across re-seeds."""
+    key = f"geoname:{geoname_id}" if geoname_id else f"place:{seed}"
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, key))
+
+
 # ── Closure table ──────────────────────────────────────────────────────────────
 
 def _build_closure(parent_map: dict[int, Optional[int]]) -> list[tuple]:
@@ -230,7 +237,8 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
         context.log.info(f"World root already exists: id={world_id}")
     else:
         cur.execute(
-            "INSERT INTO place (kind, name) VALUES ('world', 'World') RETURNING id"
+            "INSERT INTO place (track_id, kind, name) VALUES (%s, 'world', 'World') RETURNING id",
+            (_place_track_id(seed="world"),),
         )
         world_id = cur.fetchone()[0]
         context.log.info(f"Inserted world root: id={world_id}")
@@ -247,13 +255,13 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
     # 2. Countries
     context.log.info("Inserting countries...")
     country_place_rows = [
-        (c["geoname_id"], "country", c["name"], c["iso2"], world_id, c["population"])
+        (_place_track_id(c["geoname_id"]), c["geoname_id"], "country", c["name"], c["iso2"], world_id, c["population"])
         for c in countries if c["geoname_id"]
     ]
     psycopg2.extras.execute_values(
         cur,
         """
-        INSERT INTO place (geoname_id, kind, name, country_code, parent_id, population)
+        INSERT INTO place (track_id, geoname_id, kind, name, country_code, parent_id, population)
         VALUES %s
         ON CONFLICT (geoname_id) DO UPDATE SET
             name       = EXCLUDED.name,
@@ -295,7 +303,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
         if not country_pid or not a["geoname_id"]:
             continue
         admin1_place_rows.append((
-            a["geoname_id"], "admin1", a["name"],
+            _place_track_id(a["geoname_id"]), a["geoname_id"], "admin1", a["name"],
             a["country_code"], a["admin1_code"], country_pid,
         ))
         admin1_meta.append(a)
@@ -303,7 +311,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
     psycopg2.extras.execute_values(
         cur,
         """
-        INSERT INTO place (geoname_id, kind, name, country_code, admin1_code, parent_id)
+        INSERT INTO place (track_id, geoname_id, kind, name, country_code, admin1_code, parent_id)
         VALUES %s
         ON CONFLICT (geoname_id) DO UPDATE SET
             name = EXCLUDED.name
@@ -349,7 +357,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
             or iso2_to_place_id.get(c["country_code"])
         )
         city_place_rows.append((
-            c["geoname_id"], "city", c["name"],
+            _place_track_id(c["geoname_id"]), c["geoname_id"], "city", c["name"],
             c["country_code"], c["admin1_code"],
             parent_pid, c["population"], c["lat"], c["lng"],
         ))
@@ -358,7 +366,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
     psycopg2.extras.execute_values(
         cur,
         """
-        INSERT INTO place (geoname_id, kind, name, country_code, admin1_code,
+        INSERT INTO place (track_id, geoname_id, kind, name, country_code, admin1_code,
                            parent_id, population, lat, lng)
         VALUES %s
         ON CONFLICT (geoname_id) DO UPDATE SET

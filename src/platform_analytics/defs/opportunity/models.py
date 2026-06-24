@@ -49,6 +49,7 @@ class CleanedJob:
     company: str
     source: str
     scraped_at: datetime
+    track_id: str | None = None
     location_raw: str | None = None
     url: str | None = None
     description_html: str | None = None

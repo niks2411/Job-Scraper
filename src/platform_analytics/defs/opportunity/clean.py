@@ -6,6 +6,7 @@ normalised employment_type, computed dedup_hash and company_norm.
 
 import hashlib
 import re
+import uuid
 
 from .models import CleanedJob, UnifiedJob
 
@@ -115,6 +116,11 @@ def compute_dedup_hash(title: str, company: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()[:32]
 
 
+def compute_track_id(source: str, source_uid: str) -> str:
+    """Deterministic UUID5 from source+source_uid — stable across re-scrapes."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{source}:{source_uid}"))
+
+
 def clean_job(job: UnifiedJob) -> CleanedJob | None:
     """Convert one UnifiedJob to a CleanedJob. Returns None if title or company missing."""
     title = clean_text(job.title)
@@ -127,6 +133,7 @@ def clean_job(job: UnifiedJob) -> CleanedJob | None:
 
     return CleanedJob(
         source_uid=job.source_uid,
+        track_id=compute_track_id(job.source, job.source_uid),
         title=title,
         company=company,
         location_raw=clean_text(job.location_raw),
