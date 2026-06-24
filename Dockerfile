@@ -22,8 +22,9 @@ RUN \
         google-api-python-client \
         google-api-python-client \
         pytrends \
-        # add any other dependencies here
-        pandas
+        pandas \
+        beautifulsoup4 \
+        python-dotenv
 
 
 # Expose the port that your Dagster instance will run on
