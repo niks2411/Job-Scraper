@@ -198,7 +198,7 @@ def _fetch_by_geoname_ids(cur, geoname_ids: list[int]) -> dict[int, int]:
     for i in range(0, len(geoname_ids), 5_000):
         chunk = geoname_ids[i : i + 5_000]
         cur.execute(
-            "SELECT geoname_id, id FROM place WHERE geoname_id = ANY(%s)", (chunk,)
+            "SELECT geoname_id, id FROM place WHERE geoname_id = ANY(%s::bigint[])", (chunk,)
         )
         for gid, pid in cur.fetchall():
             result[gid] = pid
@@ -272,7 +272,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
     )
     conn.commit()
 
-    geoname_to_place_id = _fetch_by_geoname_ids(cur, [r[0] for r in country_place_rows])
+    geoname_to_place_id = _fetch_by_geoname_ids(cur, [r[1] for r in country_place_rows])
     iso2_to_place_id: dict[str, int] = {}
     for c in countries:
         if c["geoname_id"] and c["geoname_id"] in geoname_to_place_id:
@@ -321,7 +321,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
     )
     conn.commit()
 
-    a1_fetched = _fetch_by_geoname_ids(cur, [r[0] for r in admin1_place_rows])
+    a1_fetched = _fetch_by_geoname_ids(cur, [r[1] for r in admin1_place_rows])
     geoname_to_place_id.update(a1_fetched)
     admin1_key_to_place_id: dict[str, int] = {}
     for a in admin1_meta:
@@ -380,7 +380,7 @@ def _run_seed(context: dg.AssetExecutionContext) -> dict:
     )
     conn.commit()
 
-    city_fetched = _fetch_by_geoname_ids(cur, [r[0] for r in city_place_rows])
+    city_fetched = _fetch_by_geoname_ids(cur, [r[1] for r in city_place_rows])
     geoname_to_place_id.update(city_fetched)
     for gid, pid in city_fetched.items():
         parent_map[pid] = city_geoname_to_parent.get(gid)
