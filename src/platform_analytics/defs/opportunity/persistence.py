@@ -173,3 +173,256 @@ def persist_surelyremote_raw(surelyremote_clean_jobs: list[UnifiedJob]) -> None:
 @dg.asset(group_name="surely_remote")
 def persist_surelyremote_jobs(surelyremote_resolved_jobs: list[CleanedJob]) -> None:
     _persist_jobs(surelyremote_resolved_jobs)
+
+
+@dg.asset(group_name="adzuna")
+def persist_adzuna_raw(adzuna_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Adzuna payloads to raw_job before normalization."""
+    _persist_raw(adzuna_clean_jobs)
+
+
+@dg.asset(group_name="adzuna")
+def persist_adzuna_jobs(adzuna_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(adzuna_resolved_jobs)
+
+
+@dg.asset(group_name="amazon")
+def persist_amazon_raw(amazon_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Amazon payloads to raw_job before normalization."""
+    _persist_raw(amazon_clean_jobs)
+
+
+@dg.asset(group_name="amazon")
+def persist_amazon_jobs(amazon_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(amazon_resolved_jobs)
+
+
+@dg.asset(group_name="arbeitnow")
+def persist_arbeitnow_raw(arbeitnow_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Arbeitnow payloads to raw_job before normalization."""
+    _persist_raw(arbeitnow_clean_jobs)
+
+
+@dg.asset(group_name="arbeitnow")
+def persist_arbeitnow_jobs(arbeitnow_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(arbeitnow_resolved_jobs)
+
+
+@dg.asset(group_name="ashby")
+def persist_ashby_raw(ashby_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Ashby payloads to raw_job before normalization."""
+    _persist_raw(ashby_clean_jobs)
+
+
+@dg.asset(group_name="ashby")
+def persist_ashby_jobs(ashby_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(ashby_resolved_jobs)
+
+
+@dg.asset(group_name="google")
+def persist_google_raw(google_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Google payloads to raw_job before normalization."""
+    _persist_raw(google_clean_jobs)
+
+
+@dg.asset(group_name="google")
+def persist_google_jobs(google_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(google_resolved_jobs)
+
+
+@dg.asset(group_name="greenhouse")
+def persist_greenhouse_raw(greenhouse_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Greenhouse payloads to raw_job before normalization."""
+    _persist_raw(greenhouse_clean_jobs)
+
+
+@dg.asset(group_name="greenhouse")
+def persist_greenhouse_jobs(greenhouse_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(greenhouse_resolved_jobs)
+
+
+@dg.asset(group_name="himalayas")
+def persist_himalayas_raw(himalayas_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Himalayas payloads to raw_job before normalization."""
+    _persist_raw(himalayas_clean_jobs)
+
+
+@dg.asset(group_name="himalayas")
+def persist_himalayas_jobs(himalayas_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(himalayas_resolved_jobs)
+
+
+@dg.asset(group_name="html_json_ld")
+def persist_html_json_ld_raw(html_json_ld_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Html json ld payloads to raw_job before normalization."""
+    _persist_raw(html_json_ld_clean_jobs)
+
+
+@dg.asset(group_name="html_json_ld")
+def persist_html_json_ld_jobs(html_json_ld_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(html_json_ld_resolved_jobs)
+
+
+@dg.asset(group_name="icims")
+def persist_icims_raw(icims_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Icims payloads to raw_job before normalization."""
+    _persist_raw(icims_clean_jobs)
+
+
+@dg.asset(group_name="icims")
+def persist_icims_jobs(icims_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(icims_resolved_jobs)
+
+
+@dg.asset(group_name="jobicy")
+def persist_jobicy_raw(jobicy_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Jobicy payloads to raw_job before normalization."""
+    _persist_raw(jobicy_clean_jobs)
+
+
+@dg.asset(group_name="jobicy")
+def persist_jobicy_jobs(jobicy_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(jobicy_resolved_jobs)
+
+
+@dg.asset(group_name="lever")
+def persist_lever_raw(lever_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Lever payloads to raw_job before normalization."""
+    _persist_raw(lever_clean_jobs)
+
+
+@dg.asset(group_name="lever")
+def persist_lever_jobs(lever_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(lever_resolved_jobs)
+
+
+@dg.asset(group_name="meta")
+def persist_meta_raw(meta_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Meta payloads to raw_job before normalization."""
+    _persist_raw(meta_clean_jobs)
+
+
+@dg.asset(group_name="meta")
+def persist_meta_jobs(meta_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(meta_resolved_jobs)
+
+
+@dg.asset(group_name="microsoft")
+def persist_microsoft_raw(microsoft_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Microsoft payloads to raw_job before normalization."""
+    _persist_raw(microsoft_clean_jobs)
+
+
+@dg.asset(group_name="microsoft")
+def persist_microsoft_jobs(microsoft_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(microsoft_resolved_jobs)
+
+
+@dg.asset(group_name="nvidia")
+def persist_nvidia_raw(nvidia_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Nvidia payloads to raw_job before normalization."""
+    _persist_raw(nvidia_clean_jobs)
+
+
+@dg.asset(group_name="nvidia")
+def persist_nvidia_jobs(nvidia_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(nvidia_resolved_jobs)
+
+
+@dg.asset(group_name="oracle")
+def persist_oracle_raw(oracle_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Oracle payloads to raw_job before normalization."""
+    _persist_raw(oracle_clean_jobs)
+
+
+@dg.asset(group_name="oracle")
+def persist_oracle_jobs(oracle_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(oracle_resolved_jobs)
+
+
+@dg.asset(group_name="remoteok")
+def persist_remoteok_raw(remoteok_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Remoteok payloads to raw_job before normalization."""
+    _persist_raw(remoteok_clean_jobs)
+
+
+@dg.asset(group_name="remoteok")
+def persist_remoteok_jobs(remoteok_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(remoteok_resolved_jobs)
+
+
+@dg.asset(group_name="remotive")
+def persist_remotive_raw(remotive_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Remotive payloads to raw_job before normalization."""
+    _persist_raw(remotive_clean_jobs)
+
+
+@dg.asset(group_name="remotive")
+def persist_remotive_jobs(remotive_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(remotive_resolved_jobs)
+
+
+@dg.asset(group_name="salesforce")
+def persist_salesforce_raw(salesforce_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Salesforce payloads to raw_job before normalization."""
+    _persist_raw(salesforce_clean_jobs)
+
+
+@dg.asset(group_name="salesforce")
+def persist_salesforce_jobs(salesforce_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(salesforce_resolved_jobs)
+
+
+@dg.asset(group_name="smartrecruiters")
+def persist_smartrecruiters_raw(smartrecruiters_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Smartrecruiters payloads to raw_job before normalization."""
+    _persist_raw(smartrecruiters_clean_jobs)
+
+
+@dg.asset(group_name="smartrecruiters")
+def persist_smartrecruiters_jobs(smartrecruiters_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(smartrecruiters_resolved_jobs)
+
+
+@dg.asset(group_name="teamtailor")
+def persist_teamtailor_raw(teamtailor_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Teamtailor payloads to raw_job before normalization."""
+    _persist_raw(teamtailor_clean_jobs)
+
+
+@dg.asset(group_name="teamtailor")
+def persist_teamtailor_jobs(teamtailor_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(teamtailor_resolved_jobs)
+
+
+@dg.asset(group_name="themuse")
+def persist_themuse_raw(themuse_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Themuse payloads to raw_job before normalization."""
+    _persist_raw(themuse_clean_jobs)
+
+
+@dg.asset(group_name="themuse")
+def persist_themuse_jobs(themuse_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(themuse_resolved_jobs)
+
+
+@dg.asset(group_name="workable")
+def persist_workable_raw(workable_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Workable payloads to raw_job before normalization."""
+    _persist_raw(workable_clean_jobs)
+
+
+@dg.asset(group_name="workable")
+def persist_workable_jobs(workable_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(workable_resolved_jobs)
+
+
+@dg.asset(group_name="workday")
+def persist_workday_raw(workday_clean_jobs: list[UnifiedJob]) -> None:
+    """Write raw Workday payloads to raw_job before normalization."""
+    _persist_raw(workday_clean_jobs)
+
+
+@dg.asset(group_name="workday")
+def persist_workday_jobs(workday_resolved_jobs: list[CleanedJob]) -> None:
+    _persist_jobs(workday_resolved_jobs)

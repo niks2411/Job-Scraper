@@ -1,6 +1,6 @@
 """Tests for LinkedIn job detail page extraction."""
 
-from platform_analytics.defs.opportunity.linkedin_jobs.utilities import (
+from platform_analytics.defs.opportunity.linkedin.utilities import (
     clean_html,
     extract_applicants,
     extract_company,
@@ -15,7 +15,7 @@ from platform_analytics.defs.opportunity.linkedin_jobs.utilities import (
     extract_title,
     make_job_id,
 )
-from platform_analytics.defs.opportunity.linkedin_jobs.normalize import (
+from platform_analytics.defs.opportunity.linkedin.normalize import (
     _extract_single_detail,
 )
 

@@ -3,8 +3,14 @@
 import pytest
 from datetime import datetime, timezone
 
-from platform_analytics.defs.opportunity.linkedin_jobs.models import CleanJob, JobDetails
-from platform_analytics.defs.opportunity.linkedin_jobs.normalize import _clean_and_dedup
+from platform_analytics.defs.opportunity.models import UnifiedJob
+from platform_analytics.defs.opportunity.normalize import dedup_jobs
+from platform_analytics.defs.opportunity.linkedin.models import JobDetails
+from platform_analytics.defs.opportunity.linkedin.normalize import _to_unified
+
+def _clean_and_dedup(details: list[JobDetails]) -> list[UnifiedJob]:
+    unified = [_to_unified(d) for d in details if d.title and d.company]
+    return dedup_jobs(unified)
 
 
 # ---------------------------------------------------------------------------
@@ -49,8 +55,8 @@ def test_dedup_by_url():
     ]
     result = _clean_and_dedup(jobs)
     assert len(result) == 2
-    assert result[0].job_id == "1"
-    assert result[1].job_id == "3"
+    assert result[0].source_uid == "1"
+    assert result[1].source_uid == "3"
 
 
 def test_dedup_by_job_id_when_url_empty():

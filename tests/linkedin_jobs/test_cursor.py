@@ -4,7 +4,7 @@ import json
 import os
 from unittest.mock import patch
 
-from platform_analytics.defs.opportunity.linkedin_jobs.raw_assets import (
+from platform_analytics.defs.opportunity.linkedin.raw_assets import (
     SEARCH_ROLES,
     linkedin_search_config,
 )
@@ -16,7 +16,7 @@ def test_cursor_empty_state(tmp_path):
 
     # Mock os.path.exists to return False and point dirname to tmp_path
     with patch("os.path.exists", return_value=False), patch(
-        "platform_analytics.defs.data.linkedin_jobs.raw_assets.os.path.dirname",
+        "platform_analytics.defs.opportunity.linkedin.raw_assets.os.path.dirname",
         return_value=str(tmp_path),
     ):
         configs = linkedin_search_config()
@@ -38,7 +38,7 @@ def test_cursor_advances(tmp_path):
 
     # Mock os.path.exists to return True for state.json, and dirname to tmp_path
     with patch("os.path.exists", return_value=True), patch(
-        "platform_analytics.defs.data.linkedin_jobs.raw_assets.os.path.dirname",
+        "platform_analytics.defs.opportunity.linkedin.raw_assets.os.path.dirname",
         return_value=str(tmp_path),
     ):
         configs = linkedin_search_config()
@@ -60,7 +60,7 @@ def test_cursor_wraps_around(tmp_path):
 
     # Mock os.path.exists to return True for state.json, and dirname to tmp_path
     with patch("os.path.exists", return_value=True), patch(
-        "platform_analytics.defs.data.linkedin_jobs.raw_assets.os.path.dirname",
+        "platform_analytics.defs.opportunity.linkedin.raw_assets.os.path.dirname",
         return_value=str(tmp_path),
     ):
         configs = linkedin_search_config()
