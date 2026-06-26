@@ -74,9 +74,10 @@ def surelyremote_pages() -> list[dict]:
         print(f"[surelyremote_pages] Warning: Failed to write state: {exc}")
 
     print(
-        f"[surelyremote_pages] Stateful cursor: last_page={last_page} → "
+        f"[surelyremote_pages] Stateful cursor: last_page={last_page} -> "
         f"scraping page {next_page}/{TOTAL_PAGES}"
     )
+
     return [{"page": next_page}]
 
 

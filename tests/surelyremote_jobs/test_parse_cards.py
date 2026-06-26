@@ -1,6 +1,6 @@
 """Tests for SurelyRemote job card extraction."""
 
-from platform_analytics.defs.opportunity.surelyremote_jobs.utilities import (
+from platform_analytics.defs.opportunity.surely_remote.utilities import (
     clean_html_text,
     extract_html_from_response,
     parse_job_cards,

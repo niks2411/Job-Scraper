@@ -1,13 +1,13 @@
 """Tests for LinkedIn search-result card extraction."""
 
-from platform_analytics.defs.opportunity.linkedin_jobs.utilities import (
+from platform_analytics.defs.opportunity.linkedin.utilities import (
     extract_card_company,
     extract_card_date,
     extract_card_location,
     extract_card_title,
     extract_card_url,
 )
-from platform_analytics.defs.opportunity.linkedin_jobs.raw_assets import (
+from platform_analytics.defs.opportunity.linkedin.raw_assets import (
     _parse_job_cards,
 )
 
