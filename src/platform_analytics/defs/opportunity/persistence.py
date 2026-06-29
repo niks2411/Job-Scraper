@@ -162,7 +162,6 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
                 "url": j.url,
                 "dedup_hash": j.dedup_hash,
                 "title": j.title,
-                "company": j.company,
                 "company_id": norm_to_id[j.company_norm],
                 "location_raw": j.location_raw,
                 "description_html": j.description_html,
@@ -196,7 +195,6 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
             set_={
                 "url": insert_stmt.excluded.url,
                 "title": insert_stmt.excluded.title,
-                "company": insert_stmt.excluded.company,
                 "company_id": insert_stmt.excluded.company_id,
                 "location_raw": insert_stmt.excluded.location_raw,
                 "description_html": insert_stmt.excluded.description_html,

@@ -42,7 +42,6 @@ job = Table(
     Column("url", String(255)),
     Column("dedup_hash", String(255)),
     Column("title", String(255), nullable=False),
-    Column("company", String(255)),
     Column("company_id", Integer, ForeignKey("company.id"), nullable=False),
     Column("location_raw", String(255)),
 
