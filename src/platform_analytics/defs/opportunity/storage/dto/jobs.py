@@ -11,6 +11,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     Column,
+    ForeignKey,
     Index,
     Integer,
     Numeric,
@@ -42,7 +43,7 @@ job = Table(
     Column("dedup_hash", String(255)),
     Column("title", String(255), nullable=False),
     Column("company", String(255)),
-    Column("company_norm", String(255)),
+    Column("company_id", Integer, ForeignKey("company.id"), nullable=False),
     Column("location_raw", String(255)),
 
     # Description — split into HTML (raw) and text (plain, used by tsvector)

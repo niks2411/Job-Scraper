@@ -11,12 +11,15 @@ Upsert semantics:
 """
 
 import json
+import uuid
 from datetime import datetime, timezone
 
 import dagster as dg
+from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from .models import CleanedJob, UnifiedJob
+from .storage.dto.company import company as company_table
 from .storage.dto.jobs import job as job_table
 from .storage.dto.raw_jobs import raw_job as raw_job_table
 from .storage.engine import engine, init_db
@@ -68,6 +71,38 @@ def _persist_raw(jobs: list[UnifiedJob], scrape_run_id: int = 0) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Company upsert (called from _persist_jobs before job rows are written)
+# ---------------------------------------------------------------------------
+
+def _upsert_companies(conn, norm_to_raw: dict[str, str]) -> dict[str, int]:
+    """Upsert companies and return {name_norm: company_id} mapping.
+
+    On conflict (same name_norm), updated_at is touched so RETURNING fires.
+    The canonical name is set on first insert and preserved on re-runs.
+    """
+    if not norm_to_raw:
+        return {}
+
+    rows = [
+        {
+            "track_id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"company:{norm}")),
+            "name": raw,
+            "name_norm": norm,
+        }
+        for norm, raw in norm_to_raw.items()
+    ]
+
+    stmt = pg_insert(company_table).values(rows)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=["name_norm"],
+        set_={"updated_at": func.now()},
+    ).returning(company_table.c.name_norm, company_table.c.id)
+
+    result = conn.execute(stmt)
+    return {row.name_norm: row.id for row in result}
+
+
+# ---------------------------------------------------------------------------
 # Cleaned job persistence
 # ---------------------------------------------------------------------------
 
@@ -78,73 +113,82 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
 
     source_name = cleaned_jobs[0].source
 
-    rows = [
-        {
-            "source": j.source,
-            "source_uid": j.source_uid,
-            "track_id": j.track_id,
-            "url": j.url,
-            "dedup_hash": j.dedup_hash,
-            "title": j.title,
-            "company": j.company,
-            "company_norm": j.company_norm,
-            "location_raw": j.location_raw,
-            "description_html": j.description_html,
-            "description_text": j.description_text,
-            "employment_type": j.employment_type,
-            "remote_type": j.remote_type,
-            "seniority": j.seniority,
-            "skills": j.skills,
-            "place_ids": j.place_ids,
-            "country_codes": j.country_codes,
-            "remote_scope_place_ids": j.remote_scope_place_ids,
-            "salary_min": j.salary_min,
-            "salary_max": j.salary_max,
-            "salary_currency": j.salary_currency,
-            "salary_period": j.salary_period,
-            "salary_raw": j.salary_raw,
-            "is_active": True,
-            # created_at has no DB-level DEFAULT (Hibernate sets it on the Java side),
-            # so Python must supply it. Excluded from on_conflict set_ to preserve
-            # the original value on re-scrape (mirrors Java's updatable=false).
-            "created_at": j.scraped_at,
-            "first_seen_at": j.scraped_at,
-            "last_seen_at": j.scraped_at,
-        }
-        for j in cleaned_jobs
-    ]
+    # Collect distinct company_norm → raw company name mapping (first occurrence wins)
+    norm_to_raw: dict[str, str] = {}
+    for j in cleaned_jobs:
+        if j.company_norm and j.company_norm not in norm_to_raw:
+            norm_to_raw[j.company_norm] = j.company or j.company_norm
 
     init_db()
-    insert_stmt = pg_insert(job_table).values(rows)
-    stmt = insert_stmt.on_conflict_do_update(
-        constraint="uq_job_source_uid",
-        set_={
-            "url": insert_stmt.excluded.url,
-            "title": insert_stmt.excluded.title,
-            "company": insert_stmt.excluded.company,
-            "company_norm": insert_stmt.excluded.company_norm,
-            "location_raw": insert_stmt.excluded.location_raw,
-            "description_html": insert_stmt.excluded.description_html,
-            "description_text": insert_stmt.excluded.description_text,
-            "employment_type": insert_stmt.excluded.employment_type,
-            "remote_type": insert_stmt.excluded.remote_type,
-            "seniority": insert_stmt.excluded.seniority,
-            "place_ids": insert_stmt.excluded.place_ids,
-            "country_codes": insert_stmt.excluded.country_codes,
-            "remote_scope_place_ids": insert_stmt.excluded.remote_scope_place_ids,
-            "dedup_hash": insert_stmt.excluded.dedup_hash,
-            "salary_min": insert_stmt.excluded.salary_min,
-            "salary_max": insert_stmt.excluded.salary_max,
-            "salary_currency": insert_stmt.excluded.salary_currency,
-            "salary_period": insert_stmt.excluded.salary_period,
-            "salary_raw": insert_stmt.excluded.salary_raw,
-            "is_active": True,
-            "last_seen_at": insert_stmt.excluded.last_seen_at,
-            # first_seen_at intentionally NOT updated — preserves original timestamp
-        },
-    )
-
     with engine.begin() as conn:
+        norm_to_id = _upsert_companies(conn, norm_to_raw)
+
+        rows = [
+            {
+                "source": j.source,
+                "source_uid": j.source_uid,
+                "track_id": j.track_id,
+                "url": j.url,
+                "dedup_hash": j.dedup_hash,
+                "title": j.title,
+                "company": j.company,
+                "company_id": norm_to_id[j.company_norm],
+                "location_raw": j.location_raw,
+                "description_html": j.description_html,
+                "description_text": j.description_text,
+                "employment_type": j.employment_type,
+                "remote_type": j.remote_type,
+                "seniority": j.seniority,
+                "skills": j.skills,
+                "place_ids": j.place_ids,
+                "country_codes": j.country_codes,
+                "remote_scope_place_ids": j.remote_scope_place_ids,
+                "salary_min": j.salary_min,
+                "salary_max": j.salary_max,
+                "salary_currency": j.salary_currency,
+                "salary_period": j.salary_period,
+                "salary_raw": j.salary_raw,
+                "is_active": True,
+                # created_at has no DB-level DEFAULT (Hibernate sets it on the Java side),
+                # so Python must supply it. Excluded from on_conflict set_ to preserve
+                # the original value on re-scrape (mirrors Java's updatable=false).
+                "created_at": j.scraped_at,
+                "first_seen_at": j.scraped_at,
+                "last_seen_at": j.scraped_at,
+            }
+            for j in cleaned_jobs
+            if j.company_norm
+        ]
+
+        insert_stmt = pg_insert(job_table).values(rows)
+        stmt = insert_stmt.on_conflict_do_update(
+            constraint="uq_job_source_uid",
+            set_={
+                "url": insert_stmt.excluded.url,
+                "title": insert_stmt.excluded.title,
+                "company": insert_stmt.excluded.company,
+                "company_id": insert_stmt.excluded.company_id,
+                "location_raw": insert_stmt.excluded.location_raw,
+                "description_html": insert_stmt.excluded.description_html,
+                "description_text": insert_stmt.excluded.description_text,
+                "employment_type": insert_stmt.excluded.employment_type,
+                "remote_type": insert_stmt.excluded.remote_type,
+                "seniority": insert_stmt.excluded.seniority,
+                "place_ids": insert_stmt.excluded.place_ids,
+                "country_codes": insert_stmt.excluded.country_codes,
+                "remote_scope_place_ids": insert_stmt.excluded.remote_scope_place_ids,
+                "dedup_hash": insert_stmt.excluded.dedup_hash,
+                "salary_min": insert_stmt.excluded.salary_min,
+                "salary_max": insert_stmt.excluded.salary_max,
+                "salary_currency": insert_stmt.excluded.salary_currency,
+                "salary_period": insert_stmt.excluded.salary_period,
+                "salary_raw": insert_stmt.excluded.salary_raw,
+                "is_active": True,
+                "last_seen_at": insert_stmt.excluded.last_seen_at,
+                # first_seen_at intentionally NOT updated — preserves original timestamp
+            },
+        )
+
         conn.execute(stmt)
 
     print(f"[persist_jobs:{source_name}] Upserted {len(rows)} job(s).")
