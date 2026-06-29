@@ -83,11 +83,15 @@ def _upsert_companies(conn, norm_to_raw: dict[str, str]) -> dict[str, int]:
     if not norm_to_raw:
         return {}
 
+    now = _now_utc()
     rows = [
         {
             "track_id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"company:{norm}")),
             "name": raw,
             "name_norm": norm,
+            "job_count": 0,
+            "created_at": now,
+            "updated_at": now,
         }
         for norm, raw in norm_to_raw.items()
     ]
@@ -95,6 +99,7 @@ def _upsert_companies(conn, norm_to_raw: dict[str, str]) -> dict[str, int]:
     stmt = pg_insert(company_table).values(rows)
     stmt = stmt.on_conflict_do_update(
         index_elements=["name_norm"],
+        # On conflict: only bump updated_at; preserve name and job_count.
         set_={"updated_at": func.now()},
     ).returning(company_table.c.name_norm, company_table.c.id)
 
@@ -113,15 +118,41 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
 
     source_name = cleaned_jobs[0].source
 
+    # Split into insertable jobs (have a company_norm) and any that can't be inserted.
+    # company_norm is None only when the raw company string is blank or all-punctuation,
+    # which clean_job() already filters out — so this guard is a safety net.
+    insertable = [j for j in cleaned_jobs if j.company_norm]
+    dropped = len(cleaned_jobs) - len(insertable)
+    if dropped:
+        print(
+            f"[persist_jobs:{source_name}] WARNING: {dropped} job(s) dropped — "
+            "company_norm is None (company string is blank or un-normalisable). "
+            "These cannot satisfy the company_id NOT NULL FK."
+        )
+
+    if not insertable:
+        print(f"[persist_jobs:{source_name}] No insertable jobs after company_norm filter — skipping.")
+        return
+
     # Collect distinct company_norm → raw company name mapping (first occurrence wins)
     norm_to_raw: dict[str, str] = {}
-    for j in cleaned_jobs:
-        if j.company_norm and j.company_norm not in norm_to_raw:
+    for j in insertable:
+        if j.company_norm not in norm_to_raw:
             norm_to_raw[j.company_norm] = j.company or j.company_norm
 
     init_db()
     with engine.begin() as conn:
         norm_to_id = _upsert_companies(conn, norm_to_raw)
+
+        # Guard: every norm we need must be present in the result.
+        # _upsert_companies uses ON CONFLICT DO UPDATE so RETURNING always
+        # includes both inserts and conflicts — this should never fire.
+        missing = [j.source_uid for j in insertable if j.company_norm not in norm_to_id]
+        if missing:
+            raise RuntimeError(
+                f"[persist_jobs:{source_name}] company upsert did not return IDs for "
+                f"{len(missing)} norm(s). First affected source_uid: {missing[0]}"
+            )
 
         rows = [
             {
@@ -156,8 +187,7 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
                 "first_seen_at": j.scraped_at,
                 "last_seen_at": j.scraped_at,
             }
-            for j in cleaned_jobs
-            if j.company_norm
+            for j in insertable
         ]
 
         insert_stmt = pg_insert(job_table).values(rows)
@@ -191,7 +221,8 @@ def _persist_jobs(cleaned_jobs: list[CleanedJob]) -> None:
 
         conn.execute(stmt)
 
-    print(f"[persist_jobs:{source_name}] Upserted {len(rows)} job(s).")
+    print(f"[persist_jobs:{source_name}] Upserted {len(rows)} job(s)"
+          + (f" ({dropped} dropped — no company_norm)." if dropped else "."))
 
 
 # ---------------------------------------------------------------------------
