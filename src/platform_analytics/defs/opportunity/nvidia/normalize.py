@@ -19,6 +19,7 @@ def _map_raw_to_unified(raw: NvidiaRawJob) -> UnifiedJob:
         employment_type=raw.employment_type or None,
         seniority=None,
         salary=None,
+        description_html=raw.description or None,
         description_text=desc_clean or None,
         url=raw.apply_url,
         source="nvidia",

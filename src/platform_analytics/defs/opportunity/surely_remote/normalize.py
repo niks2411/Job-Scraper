@@ -21,6 +21,7 @@ def _map_raw_to_unified(raw: SurelyRemoteRawJob) -> UnifiedJob:
         url=raw.apply_url,
         source="surelyremote",
         scraped_at=now_utc(),
+        description_html=raw.description or None,
         description_text=raw.description or None,
         employment_type=raw.employment_type or None,
         seniority=raw.experience or None,

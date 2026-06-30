@@ -19,6 +19,7 @@ def _map_raw_to_unified(raw: GoogleJobsRawJob) -> UnifiedJob:
         source="google",
         posted_at=raw.posted_at or None,
         scraped_at=now_utc(),
+        description_html=raw.description or None,
         description_text=desc_clean or None,
         employment_type=raw.employment_type or None,
         seniority=raw.experience or None,

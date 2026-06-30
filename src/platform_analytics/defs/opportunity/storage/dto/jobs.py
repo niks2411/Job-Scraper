@@ -22,7 +22,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from ..engine import metadata
 
@@ -45,11 +45,13 @@ job = Table(
     Column("company_id", Integer, ForeignKey("company.id"), nullable=False),
     Column("location_raw", String(255)),
 
-    # Description — split into HTML (raw) and text (plain, used by tsvector)
+    # Description — raw HTML, plain text (for tsvector), and structured blocks (for display)
     Column("description_html", Text),
     Column("description_text", Text),
+    Column("description_doc", JSONB),
 
     # Classification
+    Column("domain", String(100)),
     Column("employment_type", String(255)),
     Column("remote_type", String(50)),
     Column("seniority", String(255)),

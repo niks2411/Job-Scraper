@@ -69,6 +69,10 @@ class CleanedJob:
     place_ids: list[int] = field(default_factory=list)
     country_codes: list[str] = field(default_factory=list)
     remote_scope_place_ids: list[int] = field(default_factory=list)
+    # Structured description — {"data": [...blocks...]} for extensibility
+    description_doc: dict | None = None
+    # Inferred job domain (engineering / data / product / sales / ...)
+    domain: str | None = None
     # LinkedIn-specific extras — carried for raw_job payload writes
     job_function: str | None = None
     industries: str | None = None

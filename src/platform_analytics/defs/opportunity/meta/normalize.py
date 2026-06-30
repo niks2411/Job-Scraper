@@ -23,8 +23,18 @@ def _map_raw_to_unified(raw: MetaRawJob) -> UnifiedJob:
         desc_parts.append("Responsibilities:\n" + resp_clean)
     if qual_clean:
         desc_parts.append("Qualifications:\n" + qual_clean)
-        
+
     full_desc = "\n\n".join(desc_parts)
+
+    # Build combined HTML preserving semantic sections for structured parsing
+    html_parts = []
+    if raw.description:
+        html_parts.append(raw.description)
+    if raw.responsibilities:
+        html_parts.append(f"<h3>Responsibilities</h3>{raw.responsibilities}")
+    if raw.qualifications:
+        html_parts.append(f"<h3>Qualifications</h3>{raw.qualifications}")
+    combined_html = "".join(html_parts)
 
     return UnifiedJob(
         source_uid=raw.job_id,
@@ -34,6 +44,7 @@ def _map_raw_to_unified(raw: MetaRawJob) -> UnifiedJob:
         employment_type=raw.employment_type or None,
         seniority=None,
         salary=None,
+        description_html=combined_html or None,
         description_text=full_desc or None,
         url=raw.apply_url,
         source="meta_jobs",

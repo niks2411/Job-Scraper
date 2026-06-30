@@ -8,6 +8,7 @@ import hashlib
 import re
 import uuid
 
+from .description import classify_domain, extract_skills_from_doc, html_to_doc, text_to_doc
 from .models import CleanedJob, UnifiedJob
 
 _EMPLOYMENT_TYPE_MAP: dict[str, str] = {
@@ -131,6 +132,8 @@ def clean_job(job: UnifiedJob) -> CleanedJob | None:
 
     salary_min, salary_max, salary_currency, salary_period = parse_salary(job.salary)
 
+    doc = html_to_doc(job.description_html) if job.description_html else text_to_doc(job.description_text)
+
     return CleanedJob(
         source_uid=job.source_uid,
         track_id=compute_track_id(job.source, job.source_uid),
@@ -140,6 +143,7 @@ def clean_job(job: UnifiedJob) -> CleanedJob | None:
         url=clean_text(job.url),
         description_html=clean_text(job.description_html),
         description_text=clean_text(job.description_text),
+        description_doc={"data": doc} if doc else None,
         employment_type=normalize_employment_type(job.employment_type),
         remote_type=normalize_remote_type(
             job.employment_type, job.location_raw, job.description_text
@@ -152,7 +156,8 @@ def clean_job(job: UnifiedJob) -> CleanedJob | None:
         salary_currency=salary_currency,
         salary_period=salary_period,
         salary_raw=clean_text(job.salary),
-        skills=[],
+        skills=extract_skills_from_doc(doc) if doc else [],
+        domain=classify_domain(title, doc) if doc else None,
         source=job.source,
         scraped_at=job.scraped_at,
         job_function=clean_text(job.job_function),
